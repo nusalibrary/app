@@ -46,7 +46,7 @@
                                 <th>Cover</th>
                                 <th>ID / ISBN</th>
                                 <th>Title & Author</th>
-                                <th>Category</th>
+                                <th>Genre</th>
                                 <th>Status</th>
                                 <th>Actions</th>
                             </tr>
@@ -63,7 +63,7 @@
     <!-- Add/Edit Modal -->
     <div class="modal fade" id="bookModal" tabindex="-1">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content" style="background-color: var(--card-bg); color: var(--text-color);">
+            <div class="modal-content">
                 <div class="modal-header border-bottom-0">
                     <h5 class="modal-title fw-bold" id="modalTitle">Add New Book</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--btn-close-filter);"></button>
@@ -81,12 +81,12 @@
                                 <input type="text" class="form-control" id="bookAuthor" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Category *</label>
-                                <input type="text" class="form-control" id="bookCategory" required>
+                                <label class="form-label">Genre *</label>
+                                <input type="text" class="form-control" id="bookGenre" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">ISBN</label>
-                                <input type="text" class="form-control" id="bookIsbn">
+                                <label class="form-label">Shelf</label>
+                                <input type="text" class="form-control" id="bookShelf">
                             </div>
                             <div class="col-md-12">
                                 <label class="form-label">Description</label>
@@ -156,18 +156,18 @@
                     </td>
                     <td>
                         <div class="small fw-bold">${book['Book ID']}</div>
-                        <div class="small text-muted">${book.ISBN || 'N/A'}</div>
+                        <div class="small text-muted">${book.Shelf || book.ISBN || 'N/A'}</div>
                     </td>
                     <td>
                         <div class="fw-bold text-truncate" style="max-width: 250px;" title="${book['Book Name']}">${book['Book Name']}</div>
                         <div class="small text-muted">${book.Author}</div>
                     </td>
-                    <td><span class="badge bg-light text-dark border">${book.Category}</span></td>
+                    <td><span class="badge bg-light text-dark border">${book.Genre || book.Category || 'N/A'}</span></td>
                     <td>
                         <span class="badge ${isAvail ? 'bg-success' : 'bg-danger'}">${isAvail ? 'Available' : 'Issued'}</span>
                     </td>
                     <td>
-                        <button class="btn btn-sm btn-outline-primary me-1" onclick='openEditModal(${JSON.stringify(book).replace(/'/g, "&#39;")})'><i class="fa-solid fa-edit"></i></button>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="handleEditBook('${book['Book ID']}')"><i class="fa-solid fa-edit"></i></button>
                         <button class="btn btn-sm btn-outline-danger" onclick="deleteBook('${book['Book ID']}')"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>
@@ -182,7 +182,9 @@
             const filtered = booksData.filter(b => 
                 (b['Book Name'] && b['Book Name'].toLowerCase().includes(term)) ||
                 (b.Author && b.Author.toLowerCase().includes(term)) ||
-                (b.ISBN && String(b.ISBN).toLowerCase().includes(term))
+                (b.Genre && b.Genre.toLowerCase().includes(term)) ||
+                (b.Shelf && String(b.Shelf).toLowerCase().includes(term)) ||
+                (b['Book ID'] && String(b['Book ID']).toLowerCase().includes(term))
             );
             renderTable(filtered);
         });
@@ -194,15 +196,20 @@
             modal.show();
         }
 
+        function handleEditBook(id) {
+            const book = booksData.find(b => b['Book ID'] == id);
+            if(book) openEditModal(book);
+        }
+
         function openEditModal(book) {
             document.getElementById('bookId').value = book['Book ID'];
             document.getElementById('bookName').value = book['Book Name'];
-            document.getElementById('bookAuthor').value = book.Author;
-            document.getElementById('bookCategory').value = book.Category;
-            document.getElementById('bookIsbn').value = book.ISBN;
-            document.getElementById('bookDesc').value = book.Description;
-            document.getElementById('bookImage').value = book['Image URL'];
-            document.getElementById('bookStatus').value = book.Status || 'Available';
+            document.getElementById('bookAuthor').value = book.Author || '';
+            document.getElementById('bookGenre').value = book.Genre || book.Category || '';
+            document.getElementById('bookShelf').value = book.Shelf || book.ISBN || '';
+            document.getElementById('bookDesc').value = book.Description || '';
+            document.getElementById('bookImage').value = book['Image URL'] || '';
+            document.getElementById('bookStatus').value = book.Status ? book.Status.trim() : 'Available';
             
             document.getElementById('modalTitle').textContent = 'Edit Book';
             modal.show();
@@ -218,8 +225,8 @@
             const payload = {
                 'Book Name': document.getElementById('bookName').value,
                 'Author': document.getElementById('bookAuthor').value,
-                'Category': document.getElementById('bookCategory').value,
-                'ISBN': document.getElementById('bookIsbn').value,
+                'Genre': document.getElementById('bookGenre').value,
+                'Shelf': document.getElementById('bookShelf').value,
                 'Description': document.getElementById('bookDesc').value,
                 'Image URL': document.getElementById('bookImage').value,
                 'Status': document.getElementById('bookStatus').value

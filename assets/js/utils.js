@@ -70,7 +70,7 @@ const utils = {
                     <div class="card-body d-flex flex-column mt-4">
                         <h5 class="card-title text-truncate" title="${book['Book Name']}">${book['Book Name']}</h5>
                         <p class="card-text text-muted mb-1">${book.Author}</p>
-                        <p class="card-text small text-primary mb-auto">${book.Category}</p>
+                        <p class="card-text small text-primary mb-auto">${book.Genre || book.Category || 'N/A'}</p>
                     </div>
                 </div>
             </div>
@@ -103,7 +103,7 @@ const utils = {
                 <td>${book['Book ID']}</td>
                 <td class="fw-bold">${book['Book Name']}</td>
                 <td>${book.Author}</td>
-                <td>${book.Category}</td>
+                <td>${book.Genre || book.Category || 'N/A'}</td>
                 <td class="${statusClass} fw-bold">${statusText}</td>
             </tr>
         `;

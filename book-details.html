@@ -133,12 +133,12 @@
                                 <div class="card-body">
                                     <div class="row">
                                         <div class="col-6 mb-3">
-                                            <small class="text-muted text-uppercase fw-bold">Category</small>
-                                            <p class="mb-0 fs-5">${book.Category}</p>
+                                            <small class="text-muted text-uppercase fw-bold">Genre</small>
+                                            <p class="mb-0 fs-5">${book.Genre || book.Category || 'N/A'}</p>
                                         </div>
                                         <div class="col-6 mb-3">
-                                            <small class="text-muted text-uppercase fw-bold">ISBN</small>
-                                            <p class="mb-0 fs-5">${book.ISBN}</p>
+                                            <small class="text-muted text-uppercase fw-bold">Shelf</small>
+                                            <p class="mb-0 fs-5">${book.Shelf || book.ISBN || 'N/A'}</p>
                                         </div>
                                         <div class="col-12 mt-2">
                                             <small class="text-muted text-uppercase fw-bold">Book ID</small>

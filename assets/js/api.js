@@ -12,7 +12,7 @@ const api = {
             for (const key in params) {
                 url.searchParams.append(key, params[key]);
             }
-            
+
             const response = await fetch(url);
             if (!response.ok) throw new Error('Network response was not ok');
             return await response.json();
@@ -27,7 +27,7 @@ const api = {
         try {
             const url = new URL(API_URL);
             url.searchParams.append('action', action);
-            
+
             const response = await fetch(url, {
                 method: 'POST',
                 // Using text/plain to avoid CORS preflight issues with Google Apps Script
@@ -36,7 +36,7 @@ const api = {
                 },
                 body: JSON.stringify(data)
             });
-            
+
             if (!response.ok) throw new Error('Network response was not ok');
             return await response.json();
         } catch (error) {
