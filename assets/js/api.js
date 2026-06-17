@@ -1,7 +1,7 @@
 // assets/js/api.js
 
 // Replace this with the actual deployed Google Apps Script Web App URL
-const API_URL = 'https://script.google.com/macros/s/AKfycbz_REPLACE_THIS_WITH_YOUR_URL/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycby2kOffC33CcuJaOTGoiboO6P8DhJlTi26yg1hsm_IYtspMPpa2zN0IJDThZKu_4NZF6A/exec';
 
 const api = {
     // Helper for GET requests
