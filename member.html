@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Portal - LibraryPortal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="assets/css/style.css" rel="stylesheet">
+    <style>
+        .auth-container { max-width: 500px; margin: 0 auto; }
+        #dashboardContainer { display: none; }
+    </style>
+</head>
+<body class="fade-up visible">
+    <div id="tsparticles"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <div class="bg-white text-dark rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                    <i class="fa-solid fa-book-open-reader fs-4"></i>
+                </div>
+                <div class="d-flex flex-column" style="line-height: 1.2;">
+                    <span class="fs-4 fw-bold text-white mb-0" style="letter-spacing: 0px;">NUSA LIBRARY</span>
+                    <span class="text-white" style="font-size: 0.9rem; font-weight: 500;">Jamia Nooriyya Arabiyya</span>
+                    <span style="font-size: 0.65rem; color: rgba(255,255,255,0.7);">Developed by: NUSA LIBRARY 2025-26 COMMITTEE</span>
+                </div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="books.html">Catalog</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="member.html">Member Portal</a></li>
+                    <li class="nav-item ms-lg-3"><a class="btn btn-outline-primary btn-sm" href="admin-login.html">Admin</a></li>
+                    <li class="nav-item ms-3">
+                        <span class="theme-switch" id="theme-switch"><i class="fa-solid fa-moon"></i></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5" style="min-height: 65vh;">
+        
+        <!-- Auth Section -->
+        <div id="authContainer" class="auth-container mt-5">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-5">
+                    <ul class="nav nav-pills nav-justified mb-4" id="pills-tab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="pills-login-tab" data-bs-toggle="pill" data-bs-target="#pills-login" type="button" role="tab">Check Status</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pills-register-tab" data-bs-toggle="pill" data-bs-target="#pills-register" type="button" role="tab">Register</button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content" id="pills-tabContent">
+                        <!-- Login/Check Status -->
+                        <div class="tab-pane fade show active" id="pills-login" role="tabpanel">
+                            <div class="text-center mb-4">
+                                <h4>Welcome Back</h4>
+                                <p class="text-muted small">Enter your Member ID to view your issued books and fines.</p>
+                            </div>
+                            <form id="loginForm">
+                                <div class="mb-4">
+                                    <label class="form-label">Member ID</label>
+                                    <input type="text" class="form-control form-control-lg" id="loginMemberId" required placeholder="e.g. IDXYZ123">
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-lg w-100" id="loginBtn">View My Dashboard</button>
+                            </form>
+                        </div>
+                        
+                        <!-- Register -->
+                        <div class="tab-pane fade" id="pills-register" role="tabpanel">
+                            <div class="text-center mb-4">
+                                <h4>Become a Member</h4>
+                                <p class="text-muted small">Join the library to borrow books.</p>
+                            </div>
+                            <form id="registerForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="regName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="regEmail" required>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="regPhone" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100" id="registerBtn">Register Now</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboardContainer">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold">My Dashboard</h2>
+                <button class="btn btn-outline-danger" onclick="logout()">Logout</button>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm text-center p-3 mb-3">
+                        <h5 class="text-muted">Welcome</h5>
+                        <h3 class="text-primary fw-bold" id="dashName">--</h3>
+                        <p class="mb-0 small text-muted">Member ID: <span id="dashId">--</span></p>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-transparent border-0 pt-4 pb-0">
+                            <h4 class="fw-bold mb-0">Issued Books</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Book ID</th>
+                                            <th>Issue Date</th>
+                                            <th>Status / Return Date</th>
+                                            <th>Fine</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="issuedBooksTableBody">
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center mt-auto fade-up">
+        <div class="container"><p>&copy; 2026 NUSA Library. Built with modern web technologies.</p></div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+    
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/main.js"></script>
+    
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const memberId = document.getElementById('loginMemberId').value.trim();
+            if(!memberId) return;
+
+            utils.showLoader();
+            try {
+                const members = await api.getMembers();
+                const member = members.find(m => String(m['Member ID']) === memberId);
+                
+                if(member) {
+                    utils.hideLoader();
+                    showDashboard(member);
+                } else {
+                    utils.showError('Member ID not found. Please register or check your ID.');
+                }
+            } catch (error) {
+                console.error(error);
+                utils.showError('Error validating Member ID.');
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('registerBtn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Registering...';
+            btn.disabled = true;
+
+            const data = {
+                'Name': document.getElementById('regName').value,
+                'Email': document.getElementById('regEmail').value,
+                'Phone': document.getElementById('regPhone').value,
+                'Join Date': new Date().toISOString().split('T')[0]
+            };
+
+            try {
+                const res = await api.addMember(data);
+                if(res.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Registration Successful!',
+                        text: `Your Member ID is: ${res.data[0]}. Please keep this ID safe to check your status.`,
+                        confirmButtonText: 'Got it!'
+                    }).then(() => {
+                        // Switch to login tab and prefill
+                        const triggerEl = document.querySelector('#pills-login-tab');
+                        bootstrap.Tab.getInstance(triggerEl).show();
+                        document.getElementById('loginMemberId').value = res.data[0];
+                    });
+                    document.getElementById('registerForm').reset();
+                } else {
+                    utils.showError(res.error || 'Registration failed.');
+                }
+            } catch (error) {
+                console.error(error);
+                utils.showError('Network error during registration.');
+            } finally {
+                btn.innerHTML = 'Register Now';
+                btn.disabled = false;
+            }
+        });
+
+        async function showDashboard(member) {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('dashboardContainer').style.display = 'block';
+            
+            document.getElementById('dashName').textContent = member.Name;
+            document.getElementById('dashId').textContent = member['Member ID'];
+
+            const tbody = document.getElementById('issuedBooksTableBody');
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center"><i class="fa-solid fa-spinner fa-spin"></i> Loading data...</td></tr>';
+
+            try {
+                const issues = await api.getIssuedBooks();
+                if(issues.error || issues.length === 0) {
+                     tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No books issued yet.</td></tr>';
+                     return;
+                }
+
+                const myIssues = issues.filter(issue => String(issue['Member ID']) === String(member['Member ID']));
+                
+                if(myIssues.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No books currently issued.</td></tr>';
+                    return;
+                }
+
+                let html = '';
+                const today = new Date();
+                
+                myIssues.forEach(issue => {
+                    const issueDateStr = issue['Issue Date'];
+                    const returnDateStr = issue['Return Date'];
+                    
+                    let statusHtml = '';
+                    let fineCalc = issue.Fine || 0;
+
+                    if(returnDateStr) {
+                        statusHtml = `<span class="badge bg-secondary">Returned: ${new Date(returnDateStr).toLocaleDateString()}</span>`;
+                    } else {
+                        // Calculate overdue (assuming 14 days)
+                        const issueDate = new Date(issueDateStr);
+                        const dueDate = new Date(issueDate);
+                        dueDate.setDate(dueDate.getDate() + 14);
+                        
+                        if(today > dueDate) {
+                            const diffTime = Math.abs(today - dueDate);
+                            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+                            statusHtml = `<span class="badge bg-danger">Overdue (Due: ${dueDate.toLocaleDateString()})</span>`;
+                            fineCalc = diffDays * 1; // Assuming fine is 1 per day
+                        } else {
+                            statusHtml = `<span class="badge bg-warning text-dark">Active (Due: ${dueDate.toLocaleDateString()})</span>`;
+                        }
+                    }
+
+                    html += `
+                        <tr>
+                            <td><span class="font-monospace">${issue['Book ID']}</span></td>
+                            <td>${new Date(issueDateStr).toLocaleDateString()}</td>
+                            <td>${statusHtml}</td>
+                            <td class="${fineCalc > 0 ? 'text-danger fw-bold' : ''}">${fineCalc > 0 ? '$' + fineCalc : '-'}</td>
+                        </tr>
+                    `;
+                });
+
+                tbody.innerHTML = html;
+
+            } catch (error) {
+                console.error(error);
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Error loading issued books.</td></tr>';
+            }
+        }
+
+        function logout() {
+            document.getElementById('loginForm').reset();
+            document.getElementById('authContainer').style.display = 'block';
+            document.getElementById('dashboardContainer').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

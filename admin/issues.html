@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Issues & Returns - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="../assets/css/style.css" rel="stylesheet">
+    <link href="../assets/css/admin.css" rel="stylesheet">
+</head>
+<body class="fade-up visible">
+    <div id="tsparticles"></div>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <div class="col-md-2 admin-sidebar d-none d-md-block" id="adminSidebar"></div>
+
+            <div class="col-md-10 admin-content">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="fw-bold mb-0">Issues & Returns</h2>
+                    <button class="btn btn-warning text-dark fw-bold" onclick="openIssueModal()">
+                        <i class="fa-solid fa-arrow-right-arrow-left me-1"></i> Issue Book
+                    </button>
+                </div>
+
+                <!-- Tabs -->
+                <ul class="nav nav-pills mb-4" id="pills-tab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="pills-active-tab" data-bs-toggle="pill" data-bs-target="#pills-active" type="button" role="tab">Active Issues</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="pills-history-tab" data-bs-toggle="pill" data-bs-target="#pills-history" type="button" role="tab">Return History</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="pills-tabContent">
+                    <!-- Active Issues -->
+                    <div class="tab-pane fade show active" id="pills-active" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Issue ID</th>
+                                        <th>Book ID</th>
+                                        <th>Member ID</th>
+                                        <th>Issue Date</th>
+                                        <th>Status / Fine</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activeIssuesTableBody">
+                                    <tr><td colspan="6" class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Return History -->
+                    <div class="tab-pane fade" id="pills-history" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Issue ID</th>
+                                        <th>Book ID</th>
+                                        <th>Member ID</th>
+                                        <th>Issue Date</th>
+                                        <th>Return Date</th>
+                                        <th>Fine Paid</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyIssuesTableBody">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Issue Book Modal -->
+    <div class="modal fade" id="issueModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background-color: var(--card-bg); color: var(--text-color);">
+                <div class="modal-header border-bottom-0">
+                    <h5 class="modal-title fw-bold">Issue Book</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--btn-close-filter);"></button>
+                </div>
+                <form id="issueForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Book ID *</label>
+                            <input type="text" class="form-control text-uppercase" id="issueBookId" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Member ID *</label>
+                            <input type="text" class="form-control text-uppercase" id="issueMemberId" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Issue Date</label>
+                            <input type="date" class="form-control" id="issueDate" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-warning text-dark fw-bold" id="issueBtn">Confirm Issue</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+    
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script src="../assets/js/admin.js"></script>
+    <script>
+        const modal = new bootstrap.Modal(document.getElementById('issueModal'));
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('issueDate').valueAsDate = new Date();
+            loadIssues();
+        });
+
+        async function loadIssues() {
+            try {
+                const issues = await api.getIssuedBooks();
+                if(issues.error) throw new Error(issues.error);
+                renderTables(issues);
+            } catch (e) {
+                const errHtml = renderEmptyTable(6, 'Error loading issues or no issues found.');
+                document.getElementById('activeIssuesTableBody').innerHTML = errHtml;
+                document.getElementById('historyIssuesTableBody').innerHTML = errHtml;
+            }
+        }
+
+        function renderTables(data) {
+            const activeTbody = document.getElementById('activeIssuesTableBody');
+            const historyTbody = document.getElementById('historyIssuesTableBody');
+
+            if(!data || data.length === 0) {
+                activeTbody.innerHTML = renderEmptyTable(6, 'No active issues.');
+                historyTbody.innerHTML = renderEmptyTable(6, 'No history.');
+                return;
+            }
+
+            const active = [];
+            const history = [];
+            const today = new Date();
+
+            // Reverse for newest first
+            [...data].reverse().forEach(issue => {
+                if(issue['Return Date']) {
+                    history.push(issue);
+                } else {
+                    active.push(issue);
+                }
+            });
+
+            // Render Active
+            if(active.length === 0) {
+                activeTbody.innerHTML = renderEmptyTable(6, 'No active issues.');
+            } else {
+                activeTbody.innerHTML = active.map(issue => {
+                    const issueDate = new Date(issue['Issue Date']);
+                    const dueDate = new Date(issueDate);
+                    dueDate.setDate(dueDate.getDate() + 14); // 14 days
+                    
+                    let statusHtml;
+                    let fine = 0;
+                    if(today > dueDate) {
+                        const diffDays = Math.ceil(Math.abs(today - dueDate) / (1000 * 60 * 60 * 24)); 
+                        fine = diffDays * 1;
+                        statusHtml = `<span class="badge bg-danger">Overdue ($${fine})</span>`;
+                    } else {
+                        statusHtml = `<span class="badge bg-success">Active</span>`;
+                    }
+
+                    return `
+                    <tr>
+                        <td class="font-monospace text-muted">${issue['Issue ID']}</td>
+                        <td class="fw-bold">${issue['Book ID']}</td>
+                        <td class="fw-bold text-primary">${issue['Member ID']}</td>
+                        <td>${issueDate.toLocaleDateString()}</td>
+                        <td>${statusHtml}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-success" onclick="returnBook('${issue['Issue ID']}', '${issue['Book ID']}', ${fine})">
+                                <i class="fa-solid fa-check me-1"></i> Return
+                            </button>
+                        </td>
+                    </tr>
+                    `;
+                }).join('');
+            }
+
+            // Render History
+            if(history.length === 0) {
+                historyTbody.innerHTML = renderEmptyTable(6, 'No history.');
+            } else {
+                historyTbody.innerHTML = history.map(issue => `
+                    <tr>
+                        <td class="font-monospace text-muted">${issue['Issue ID']}</td>
+                        <td class="fw-bold">${issue['Book ID']}</td>
+                        <td class="fw-bold text-primary">${issue['Member ID']}</td>
+                        <td>${new Date(issue['Issue Date']).toLocaleDateString()}</td>
+                        <td>${new Date(issue['Return Date']).toLocaleDateString()}</td>
+                        <td class="text-danger fw-bold">${issue.Fine > 0 ? '$' + issue.Fine : '-'}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function openIssueModal() {
+            document.getElementById('issueForm').reset();
+            document.getElementById('issueDate').valueAsDate = new Date();
+            modal.show();
+        }
+
+        document.getElementById('issueForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('issueBtn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Issuing...';
+            btn.disabled = true;
+
+            const payload = {
+                'Book ID': document.getElementById('issueBookId').value,
+                'Member ID': document.getElementById('issueMemberId').value,
+                'Issue Date': document.getElementById('issueDate').value,
+                'Return Date': '',
+                'Fine': 0
+            };
+
+            try {
+                const res = await api.issueBook(payload);
+                if(res.success) {
+                    utils.showSuccess('Book issued successfully');
+                    modal.hide();
+                    loadIssues();
+                } else {
+                    utils.showError(res.error || 'Failed to issue book. Check Book ID.');
+                }
+            } catch (error) {
+                utils.showError('Network error');
+            } finally {
+                btn.innerHTML = 'Confirm Issue';
+                btn.disabled = false;
+            }
+        });
+
+        async function returnBook(issueId, bookId, fine) {
+            Swal.fire({
+                title: 'Confirm Return',
+                text: fine > 0 ? `This return has a fine of $${fine}. Confirm payment and return?` : 'Confirm book return?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Return it'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    utils.showLoader();
+                    try {
+                        // Assuming fine is updated in DB or handled manually. 
+                        // Our code.gs just sets return date.
+                        const payload = {
+                            'Issue ID': issueId,
+                            'Book ID': bookId
+                        };
+                        const res = await api.returnBook(payload);
+                        if(res.success) {
+                            utils.hideLoader();
+                            Swal.fire('Returned!', 'Book has been marked as available.', 'success');
+                            loadIssues();
+                        } else {
+                            utils.showError(res.error);
+                        }
+                    } catch (e) {
+                        utils.showError('Network error');
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

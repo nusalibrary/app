@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Details - LibraryPortal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="assets/css/style.css" rel="stylesheet">
+</head>
+<body class="fade-up visible">
+    <div id="tsparticles"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <div class="bg-white text-dark rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                    <i class="fa-solid fa-book-open-reader fs-4"></i>
+                </div>
+                <div class="d-flex flex-column" style="line-height: 1.2;">
+                    <span class="fs-4 fw-bold text-white mb-0" style="letter-spacing: 0px;">NUSA LIBRARY</span>
+                    <span class="text-white" style="font-size: 0.9rem; font-weight: 500;">Jamia Nooriyya Arabiyya</span>
+                    <span style="font-size: 0.65rem; color: rgba(255,255,255,0.7);">Developed by: NUSA LIBRARY 2025-26 COMMITTEE</span>
+                </div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="books.html">Catalog</a></li>
+                    <li class="nav-item"><a class="nav-link" href="member.html">Member Portal</a></li>
+                    <li class="nav-item ms-lg-3"><a class="btn btn-outline-primary btn-sm" href="admin-login.html">Admin</a></li>
+                    <li class="nav-item ms-3">
+                        <span class="theme-switch" id="theme-switch"><i class="fa-solid fa-moon"></i></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5" style="min-height: 60vh;">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="books.html" class="text-decoration-none">Catalog</a></li>
+                <li class="breadcrumb-item active" aria-current="page" id="breadcrumbTitle">Loading...</li>
+            </ol>
+        </nav>
+
+        <div id="contentContainer">
+            <!-- Loading Skeleton -->
+            <div class="row" id="skeletonContainer">
+                <div class="col-md-4 mb-4">
+                    <div class="skeleton" style="height: 500px; width: 100%; border-radius: 12px;"></div>
+                </div>
+                <div class="col-md-8">
+                    <div class="skeleton skeleton-title mb-4"></div>
+                    <div class="skeleton skeleton-text w-50 mb-4"></div>
+                    <div class="skeleton skeleton-text mb-2"></div>
+                    <div class="skeleton skeleton-text mb-2"></div>
+                    <div class="skeleton skeleton-text mb-2"></div>
+                    <div class="skeleton skeleton-text w-75 mb-4"></div>
+                    <div class="skeleton skeleton-text w-25 mt-5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center mt-auto fade-up">
+        <div class="container"><p>&copy; 2026 NUSA Library. Built with modern web technologies.</p></div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+    
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/main.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const bookId = utils.getUrlParam('id');
+            const container = document.getElementById('contentContainer');
+            
+            if (!bookId) {
+                container.innerHTML = '<div class="alert alert-danger">No book ID provided. <a href="books.html">Go back to catalog</a></div>';
+                return;
+            }
+
+            try {
+                const books = await api.getBooks();
+                if (books.error) throw new Error(books.error);
+                
+                const book = books.find(b => String(b['Book ID']) === String(bookId));
+                
+                if (!book) {
+                    container.innerHTML = '<div class="alert alert-warning">Book not found. <a href="books.html">Go back to catalog</a></div>';
+                    document.getElementById('breadcrumbTitle').textContent = 'Not Found';
+                    return;
+                }
+
+                document.getElementById('breadcrumbTitle').textContent = book['Book Name'];
+                
+                const isAvailable = book.Status === 'Available' || !book.Status;
+                const statusBadge = isAvailable 
+                    ? '<span class="badge bg-success fs-6"><i class="fa-solid fa-check-circle me-1"></i> Available</span>'
+                    : '<span class="badge bg-danger fs-6"><i class="fa-solid fa-times-circle me-1"></i> Issued</span>';
+                    
+                const imageUrl = book['Image URL'] || 'https://via.placeholder.com/400x600?text=No+Cover';
+
+                container.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-4 mb-4">
+                            <div class="card border-0 shadow-lg">
+                                <img src="${imageUrl}" class="card-img-top img-fluid rounded" alt="${book['Book Name']}" style="object-fit: cover;">
+                            </div>
+                        </div>
+                        <div class="col-md-8 ps-md-5">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h1 class="fw-bold display-5 mb-0">${book['Book Name']}</h1>
+                            </div>
+                            <h4 class="text-primary mb-4">by ${book.Author}</h4>
+                            
+                            <div class="mb-4">
+                                ${statusBadge}
+                            </div>
+                            
+                            <div class="card bg-transparent border-color mb-4">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-6 mb-3">
+                                            <small class="text-muted text-uppercase fw-bold">Category</small>
+                                            <p class="mb-0 fs-5">${book.Category}</p>
+                                        </div>
+                                        <div class="col-6 mb-3">
+                                            <small class="text-muted text-uppercase fw-bold">ISBN</small>
+                                            <p class="mb-0 fs-5">${book.ISBN}</p>
+                                        </div>
+                                        <div class="col-12 mt-2">
+                                            <small class="text-muted text-uppercase fw-bold">Book ID</small>
+                                            <p class="mb-0 text-monospace">${book['Book ID']}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h5 class="fw-bold">Description</h5>
+                            <p class="lead" style="line-height: 1.8;">
+                                ${book.Description || 'No description available for this book.'}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = '<div class="alert alert-danger">Failed to load book details. Please try again later.</div>';
+            }
+        });
+    </script>
+</body>
+</html>

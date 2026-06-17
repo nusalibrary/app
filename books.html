@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalog - LibraryPortal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="assets/css/style.css" rel="stylesheet">
+</head>
+<body class="fade-up visible">
+    <div id="tsparticles"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <div class="bg-white text-dark rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                    <i class="fa-solid fa-book-open-reader fs-4"></i>
+                </div>
+                <div class="d-flex flex-column" style="line-height: 1.2;">
+                    <span class="fs-4 fw-bold text-white mb-0" style="letter-spacing: 0px;">NUSA LIBRARY</span>
+                    <span class="text-white" style="font-size: 0.9rem; font-weight: 500;">Jamia Nooriyya Arabiyya</span>
+                    <span style="font-size: 0.65rem; color: rgba(255,255,255,0.7);">Developed by: NUSA LIBRARY 2025-26 COMMITTEE</span>
+                </div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="books.html">Catalog</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="member.html">Member Portal</a>
+                    </li>
+                    <li class="nav-item ms-lg-3">
+                        <a class="btn btn-outline-primary btn-sm" href="admin-login.html">Admin</a>
+                    </li>
+                    <li class="nav-item ms-3">
+                        <span class="theme-switch" id="theme-switch">
+                            <i class="fa-solid fa-moon"></i>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row mb-4 align-items-center">
+            <div class="col-md-6">
+                <h1 class="fw-bold mb-0">Library Catalog</h1>
+                <p class="text-muted">Browse our entire collection</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="mb-0">Showing <span id="showingCount">0</span> books</p>
+            </div>
+        </div>
+
+        <!-- Filters & Search -->
+        <div class="card mb-5 border-0 shadow-sm">
+            <div class="card-body">
+                <form id="filterForm" class="row g-3">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0">
+                                <i class="fa-solid fa-search text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control border-start-0 ps-0" id="searchInput" placeholder="Search by Title, Author, or ISBN...">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" id="categoryFilter">
+                            <option value="">All Categories</option>
+                            <!-- Categories populated via JS -->
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-secondary w-100" id="resetBtn">Reset</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Books Table -->
+        <div class="card mb-4 border-0 shadow-sm" style="background: var(--glass-bg); backdrop-filter: blur(20px);">
+            <div class="card-header border-0 text-white" style="background: var(--primary-color);">
+                <i class="fa-solid fa-book me-2"></i>NUSA Library Books List
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" style="background: transparent;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid var(--glass-border);">
+                                <th class="ps-4">Book ID</th>
+                                <th>Book Name</th>
+                                <th>Author</th>
+                                <th>Genre</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="booksContainer">
+                            <!-- Skeletons or book rows will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav aria-label="Page navigation" class="mt-4" id="paginationNav" style="display: none;">
+            <ul class="pagination justify-content-center" id="paginationContainer">
+                <!-- Pagination links injected via JS -->
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center mt-auto fade-up">
+        <div class="container">
+            <p>&copy; 2026 NUSA Library. Built with modern web technologies.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+    
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/books.js"></script>
+</body>
+</html>

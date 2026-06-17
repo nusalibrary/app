@@ -1,0 +1,164 @@
+/* assets/css/admin.css */
+
+.admin-sidebar {
+    height: 100vh;
+    background: var(--glass-bg);
+    backdrop-filter: blur(30px) saturate(200%);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
+    border-right: 1px solid var(--glass-border);
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    z-index: 10;
+}
+
+.admin-sidebar .nav-link {
+    color: var(--text-muted);
+    padding: 0.8rem 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.admin-sidebar .nav-link::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.admin-sidebar .nav-link:hover::before {
+    left: 100%;
+}
+
+.admin-sidebar .nav-link:hover, .admin-sidebar .nav-link.active {
+    background: var(--glass-bg-hover);
+    color: var(--primary-color) !important;
+    box-shadow: inset 0 0 10px rgba(81, 138, 106, 0.1);
+    transform: translateX(5px);
+}
+
+.admin-sidebar .nav-link i {
+    width: 25px;
+    transition: transform 0.3s ease;
+}
+
+.admin-sidebar .nav-link:hover i {
+    transform: scale(1.2);
+    text-shadow: 0 0 10px var(--primary-color);
+}
+
+.admin-content {
+    padding: 2.5rem;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+}
+
+.stat-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    overflow: visible;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--glass-border-hover);
+}
+
+.stat-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: white;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: inset 0 0 20px rgba(255,255,255,0.1);
+    position: relative;
+}
+
+.stat-icon::after {
+    content: '';
+    position: absolute;
+    top: -5px; left: -5px; right: -5px; bottom: -5px;
+    border-radius: 20px;
+    background: inherit;
+    filter: blur(10px);
+    z-index: -1;
+    opacity: 0.5;
+}
+
+.table-responsive {
+    border-radius: 24px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-md);
+    padding: 1.5rem;
+}
+
+.table {
+    color: var(--text-color);
+    margin-bottom: 0;
+}
+
+.table thead th {
+    border-bottom: 2px solid var(--glass-border);
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    padding-bottom: 1rem;
+    background: transparent;
+}
+
+.table td {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    vertical-align: middle;
+    background: transparent;
+}
+
+.table tbody tr:hover td {
+    background: rgba(255,255,255,0.02);
+}
+
+/* Modals */
+.modal-content {
+    background: rgba(10, 23, 16, 0.85); /* Deep dark green glass */
+    backdrop-filter: blur(30px) saturate(200%);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
+    border: 1px solid var(--glass-border-hover);
+    border-radius: 24px;
+    color: var(--text-color);
+    box-shadow: var(--shadow-lg);
+}
+
+[data-theme="light"] .modal-content {
+    background: rgba(255, 255, 255, 0.85);
+}
+
+.modal-header, .modal-footer {
+    border-color: var(--glass-border);
+}
+
+.btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+[data-theme="light"] .btn-close {
+    filter: none;
+}
